@@ -35,8 +35,13 @@ int readInt(const char *prompt) {//input validation for int type //const as not 
             printf("Invalid input. Please enter a number.\n");
             continue;
         }
+        
 
         value = strtol(buffer, &end, 10);//convert str to int 
+        if (value < 0 || value > 2147483647) { //if negative or too large
+            printf("Invalid input. Please enter a valid integer.\n");
+            continue;
+        }
         if (*end == '\0') { //if all char are int last is \0 else skip
             return (int)value;//long to int
         }
@@ -70,6 +75,8 @@ double readDouble(const char *prompt) {//input validation for double type //cons
 
 int validateName(const char *name) {
     int hasLetter = 0;
+    int wordCount = 0;
+    int inWord = 0;
 
     if (name == NULL || strlen(name) < 4) {
         return 0;
@@ -77,14 +84,29 @@ int validateName(const char *name) {
 
     for (int i = 0; name[i] != '\0'; i++) {
         unsigned char ch = (unsigned char)name[i];
-        if (isalpha(ch)) {//check for char
+
+        if (isalpha(ch)) {
             hasLetter = 1;
-        } else if (ch != ' ' && ch != '.' && ch != '-' && ch != '\'') {//check if not allowed symbol
+
+            // Start of a new word
+            if (!inWord) {
+                wordCount++;
+                inWord = 1;
+            }
+        } 
+        else if (ch == ' ') {
+            inWord = 0;
+        }
+        else if (ch == '.' || ch == '-' || ch == '\'') {
+            // Allowed symbols
+        }
+        else {
+            // Invalid character
             return 0;
         }
     }
 
-    return hasLetter;
+    return hasLetter && wordCount >= 2;
 }
 
 int validatePhone(const char *phone) {
